@@ -1,0 +1,113 @@
+================================================================================
+DEPLOYMENT ARCHITECTURE DIAGRAM
+================================================================================
+
+
+================================================================================
+NAMESPACE: cert-manager-system
+================================================================================
+
+DEPLOYMENTS:
+--------------------------------------------------------------------------------
+  📦 cert-manager-cainjector
+     ├─ Replicas: 1
+     ├─ ServiceAccount: cert-manager-cainjector
+     └─ Containers: cert-manager-cainjector
+  📦 cert-manager-webhook
+     ├─ Replicas: 1
+     ├─ ServiceAccount: cert-manager-webhook
+     └─ Containers: cert-manager-webhook
+  📦 cert-manager
+     ├─ Replicas: 1
+     ├─ ServiceAccount: cert-manager
+     └─ Containers: cert-manager-controller
+
+SERVICES:
+--------------------------------------------------------------------------------
+  🌐 cert-manager-cainjector
+     ├─ Type: ClusterIP
+     ├─ Ports: 9402
+     └─ Selector: {'app.kubernetes.io/name': 'cainjector', 'app.kubernetes.io/instance': 'cert-manager', 'app.kubernetes.io/component': 'cainjector'}
+  🌐 cert-manager-webhook
+     ├─ Type: ClusterIP
+     ├─ Ports: 443, 9402
+     └─ Selector: {'app.kubernetes.io/name': 'webhook', 'app.kubernetes.io/instance': 'cert-manager', 'app.kubernetes.io/component': 'webhook'}
+  🌐 cert-manager
+     ├─ Type: ClusterIP
+     ├─ Ports: 9402
+     └─ Selector: {'app.kubernetes.io/name': 'cert-manager', 'app.kubernetes.io/instance': 'cert-manager', 'app.kubernetes.io/component': 'controller'}
+
+SERVICE ACCOUNTS:
+--------------------------------------------------------------------------------
+  👤 cert-manager-cainjector
+     └─ RBAC Bindings:
+        ├─ ClusterRole/cert-manager-cainjector (via cert-manager-cainjector)
+        ├─ Role/cert-manager-cainjector:leaderelection (via cert-manager-cainjector:leaderelection)
+  👤 cert-manager-startupapicheck
+     └─ RBAC Bindings:
+        ├─ Role/cert-manager-startupapicheck:create-cert (via cert-manager-startupapicheck:create-cert)
+  👤 cert-manager-webhook
+     └─ RBAC Bindings:
+        ├─ ClusterRole/cert-manager-webhook:subjectaccessreviews (via cert-manager-webhook:subjectaccessreviews)
+        ├─ Role/cert-manager-webhook:dynamic-serving (via cert-manager-webhook:dynamic-serving)
+  👤 cert-manager
+     └─ RBAC Bindings:
+        ├─ ClusterRole/cert-manager-controller-approve:cert-manager-io (via cert-manager-controller-approve:cert-manager-io)
+        ├─ ClusterRole/cert-manager-controller-certificates (via cert-manager-controller-certificates)
+        ├─ ClusterRole/cert-manager-controller-certificatesigningrequests (via cert-manager-controller-certificatesigningrequests)
+        ├─ ClusterRole/cert-manager-controller-challenges (via cert-manager-controller-challenges)
+        ├─ ClusterRole/cert-manager-controller-clusterissuers (via cert-manager-controller-clusterissuers)
+        ├─ ClusterRole/cert-manager-controller-ingress-shim (via cert-manager-controller-ingress-shim)
+        ├─ ClusterRole/cert-manager-controller-issuers (via cert-manager-controller-issuers)
+        ├─ ClusterRole/cert-manager-controller-orders (via cert-manager-controller-orders)
+        ├─ Role/cert-manager-tokenrequest (via cert-manager-tokenrequest)
+        ├─ Role/cert-manager:leaderelection (via cert-manager:leaderelection)
+
+JOBS:
+--------------------------------------------------------------------------------
+  ⚙️ cert-manager-startupapicheck
+     └─ ServiceAccount: cert-manager-startupapicheck
+
+
+================================================================================
+NAMESPACE: cluster-wide
+================================================================================
+
+
+================================================================================
+CLUSTER-WIDE RESOURCES
+================================================================================
+
+WEBHOOKS:
+--------------------------------------------------------------------------------
+  🔗 ValidatingWebhookConfiguration: cert-manager-webhook
+     └─ Calls: ServiceAccount/cert-manager-webhook in cert-manager-system
+     └─ Calls: ClusterRole/cert-manager-webhook:subjectaccessreviews in cert-manager-system
+     └─ Calls: Role/cert-manager-webhook:dynamic-serving in cert-manager-system
+     └─ Calls: Service/cert-manager-webhook in cert-manager-system
+
+
+================================================================================
+CONNECTION SUMMARY
+================================================================================
+
+  Deployment/cert-manager-cainjector --uses--> ServiceAccount/cert-manager-cainjector (NS: cert-manager-system)
+  Deployment/cert-manager-webhook --uses--> ServiceAccount/cert-manager-webhook (NS: cert-manager-system)
+  Deployment/cert-manager --uses--> ServiceAccount/cert-manager (NS: cert-manager-system)
+  ServiceAccount/cert-manager-cainjector --bound-to--> ClusterRole/cert-manager-cainjector via cert-manager-cainjector (NS: cert-manager-system)
+  ServiceAccount/cert-manager --bound-to--> ClusterRole/cert-manager-controller-approve:cert-manager-io via cert-manager-controller-approve:cert-manager-io (NS: cert-manager-system)
+  ServiceAccount/cert-manager --bound-to--> ClusterRole/cert-manager-controller-certificates via cert-manager-controller-certificates (NS: cert-manager-system)
+  ServiceAccount/cert-manager --bound-to--> ClusterRole/cert-manager-controller-certificatesigningrequests via cert-manager-controller-certificatesigningrequests (NS: cert-manager-system)
+  ServiceAccount/cert-manager --bound-to--> ClusterRole/cert-manager-controller-challenges via cert-manager-controller-challenges (NS: cert-manager-system)
+  ServiceAccount/cert-manager --bound-to--> ClusterRole/cert-manager-controller-clusterissuers via cert-manager-controller-clusterissuers (NS: cert-manager-system)
+  ServiceAccount/cert-manager --bound-to--> ClusterRole/cert-manager-controller-ingress-shim via cert-manager-controller-ingress-shim (NS: cert-manager-system)
+  ServiceAccount/cert-manager --bound-to--> ClusterRole/cert-manager-controller-issuers via cert-manager-controller-issuers (NS: cert-manager-system)
+  ServiceAccount/cert-manager --bound-to--> ClusterRole/cert-manager-controller-orders via cert-manager-controller-orders (NS: cert-manager-system)
+  ServiceAccount/cert-manager-webhook --bound-to--> ClusterRole/cert-manager-webhook:subjectaccessreviews via cert-manager-webhook:subjectaccessreviews (NS: cert-manager-system)
+  ServiceAccount/cert-manager-startupapicheck --bound-to--> Role/cert-manager-startupapicheck:create-cert via cert-manager-startupapicheck:create-cert (NS: cert-manager-system)
+  ServiceAccount/cert-manager --bound-to--> Role/cert-manager-tokenrequest via cert-manager-tokenrequest (NS: cert-manager-system)
+  ServiceAccount/cert-manager-webhook --bound-to--> Role/cert-manager-webhook:dynamic-serving via cert-manager-webhook:dynamic-serving (NS: cert-manager-system)
+  ServiceAccount/cert-manager-cainjector --bound-to--> Role/cert-manager-cainjector:leaderelection via cert-manager-cainjector:leaderelection (NS: cert-manager-system)
+  ServiceAccount/cert-manager --bound-to--> Role/cert-manager:leaderelection via cert-manager:leaderelection (NS: cert-manager-system)
+  ValidatingWebhookConfiguration/cert-manager-webhook --calls--> Service/cert-manager-webhook (NS: cert-manager-system)
+  Job/cert-manager-startupapicheck --uses--> ServiceAccount/cert-manager-startupapicheck (NS: cert-manager-system)
