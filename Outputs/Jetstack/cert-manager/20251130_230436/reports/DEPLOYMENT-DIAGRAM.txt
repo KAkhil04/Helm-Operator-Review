@@ -68,10 +68,36 @@ JOBS:
   ⚙️ cert-manager-startupapicheck
      └─ ServiceAccount: cert-manager-startupapicheck
 
+ROLES:
+--------------------------------------------------------------------------------
+  🔒 cert-manager-startupapicheck:create-cert
+     └─ Bound to:
+        ├─ ServiceAccount/cert-manager-startupapicheck (via cert-manager-startupapicheck:create-cert)
+  🔒 cert-manager-tokenrequest
+     └─ Bound to:
+        ├─ ServiceAccount/cert-manager (via cert-manager-tokenrequest)
+  🔒 cert-manager-webhook:dynamic-serving
+     └─ Bound to:
+        ├─ ServiceAccount/cert-manager-webhook (via cert-manager-webhook:dynamic-serving)
+
 
 ================================================================================
 NAMESPACE: cluster-wide
 ================================================================================
+
+
+================================================================================
+NAMESPACE: kube-system
+================================================================================
+
+ROLES:
+--------------------------------------------------------------------------------
+  🔒 cert-manager-cainjector:leaderelection
+     └─ Bound to:
+        ├─ ServiceAccount/cert-manager-cainjector (via cert-manager-cainjector:leaderelection)
+  🔒 cert-manager:leaderelection
+     └─ Bound to:
+        ├─ ServiceAccount/cert-manager (via cert-manager:leaderelection)
 
 
 ================================================================================

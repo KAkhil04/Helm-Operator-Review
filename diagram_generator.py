@@ -26,6 +26,7 @@ class DiagramGenerator:
         self.collect_deployments()
         self.collect_services()
         self.collect_service_accounts()
+        self.collect_roles()  # Collect roles for namespace visibility
         self.collect_rbac()
         self.collect_webhooks()
         self.collect_jobs()
@@ -140,6 +141,32 @@ class DiagramGenerator:
                     })
                     
                     self.service_accounts[name] = namespace
+                    
+                except Exception as e:
+                    print(f"    Error analyzing {yaml_file}: {e}")
+    
+    def collect_roles(self):
+        """Collect Role resources for namespace visibility"""
+        print("  Analyzing Roles...")
+        
+        role_dir = self.organized_dir / 'roles'
+        if not role_dir.exists():
+            return
+        
+        for yaml_file in role_dir.rglob('*.yaml'):
+            with open(yaml_file) as f:
+                try:
+                    role = yaml.safe_load(f)
+                    if not role:
+                        continue
+                    
+                    name = role.get('metadata', {}).get('name', 'unknown')
+                    namespace = role.get('metadata', {}).get('namespace', 'unknown')
+                    
+                    # Add to resources for namespace visibility
+                    self.resources[namespace]['roles'].append({
+                        'name': name
+                    })
                     
                 except Exception as e:
                     print(f"    Error analyzing {yaml_file}: {e}")
@@ -331,6 +358,11 @@ class DiagramGenerator:
                     job_id = f"{namespace}_job_{job['name'].replace('-', '_')}"
                     f.write(f"        {job_id}[\"⚙️ Job<br/>{job['name']}\"]\n")
                 
+                # Roles (for RBAC-only namespaces like kube-system)
+                for role in resources.get('roles', []):
+                    role_id = f"{namespace}_role_{role['name'].replace('-', '_').replace(':', '_')}"
+                    f.write(f"        {role_id}[\"🔒 Role<br/>{role['name']}\"]\n")
+                
                 f.write("    end\n\n")
             
             # Cluster-wide resources
@@ -482,6 +514,26 @@ class DiagramGenerator:
                     for job in resources['jobs']:
                         f.write(f"  ⚙️ {job['name']}\n")
                         f.write(f"     └─ ServiceAccount: {job['serviceAccount']}\n")
+                    f.write("\n")
+                
+                # Roles (for RBAC-only namespaces like kube-system)
+                if resources.get('roles'):
+                    f.write("ROLES:\n")
+                    f.write("-" * 80 + "\n")
+                    for role in resources['roles']:
+                        f.write(f"  🔒 {role['name']}\n")
+                        
+                        # Find RoleBindings that reference this role
+                        role_bindings = [c for c in self.connections 
+                                        if c.get('to') == f"Role/{role['name']}" 
+                                        and c.get('type') == 'bound-to'
+                                        and c.get('target_namespace') == namespace]
+                        
+                        if role_bindings:
+                            f.write(f"     └─ Bound to:\n")
+                            for binding in role_bindings:
+                                sa_name = binding['from'].split('/')[1]
+                                f.write(f"        ├─ ServiceAccount/{sa_name} (via {binding.get('binding', 'unknown')})\n")
                     f.write("\n")
             
             # Cluster-wide resources

@@ -2,7 +2,7 @@
 
 ## Overview
 
-- **Namespaces:** 1
+- **Namespaces:** 2
 - **Deployments:** 3
 - **Services:** 3
 - **ServiceAccounts:** 4
@@ -54,4 +54,6 @@
     - ClusterRole/cert-manager-controller-orders (via `cert-manager-controller-orders`)
     - Role/cert-manager-tokenrequest (via `cert-manager-tokenrequest`)
     - Role/cert-manager:leaderelection (via `cert-manager:leaderelection`)
+
+### Namespace: `kube-system`
 

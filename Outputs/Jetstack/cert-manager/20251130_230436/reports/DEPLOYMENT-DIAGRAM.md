@@ -17,6 +17,14 @@ graph TB
         cert-manager-system_sa_cert_manager_webhook["👤 ServiceAccount<br/>cert-manager-webhook"]
         cert-manager-system_sa_cert_manager["👤 ServiceAccount<br/>cert-manager"]
         cert-manager-system_job_cert_manager_startupapicheck["⚙️ Job<br/>cert-manager-startupapicheck"]
+        cert-manager-system_role_cert_manager_startupapicheck_create_cert["🔒 Role<br/>cert-manager-startupapicheck:create-cert"]
+        cert-manager-system_role_cert_manager_tokenrequest["🔒 Role<br/>cert-manager-tokenrequest"]
+        cert-manager-system_role_cert_manager_webhook_dynamic_serving["🔒 Role<br/>cert-manager-webhook:dynamic-serving"]
+    end
+
+    subgraph kube-system["🏢 Namespace: kube-system"]
+        kube-system_role_cert_manager_cainjector_leaderelection["🔒 Role<br/>cert-manager-cainjector:leaderelection"]
+        kube-system_role_cert_manager_leaderelection["🔒 Role<br/>cert-manager:leaderelection"]
     end
 
     subgraph cluster_wide["🌍 Cluster-Wide Resources"]
